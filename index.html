@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Login - Box Tracking System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--dark) 0%, #1a2530 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .header h1 i {
+            margin-right: 15px;
+            color: var(--secondary);
+        }
+        
+        .login-section {
+            padding: 20px;
+            display: block;
+        }
+        
+        .driver-section {
+            padding: 20px;
+            display: none;
+        }
+        
+        .driver-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .driver-info img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            border: 2px solid var(--primary);
+        }
+        
+        .current-time {
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .current-time i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+        }
+        
+        label i {
+            margin-right: 10px;
+            width: 20px;
+            color: var(--primary);
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        .boxes-input {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        
+        button i {
+            margin-right: 10px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--secondary);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-logout {
+            background-color: var(--danger);
+            margin-top: 20px;
+        }
+        
+        .btn-logout:hover {
+            background-color: #c0392b;
+        }
+        
+        .transaction-history {
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .transaction-history h2 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+            display: flex;
+            align-items: center;
+        }
+        
+        .transaction-history h2 i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .positive {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .negative {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        
+        .driver-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            color: var(--dark);
+            font-size: 14px;
+        }
+        
+        .password-toggle {
+            position: relative;
+        }
+        
+        .password-toggle i {
+            position: absolute;
+            right: 15px;
+            top: 42px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .notification.success {
+            background: var(--secondary);
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        @media (max-width: 576px) {
+            .boxes-input {
+                grid-template-columns: 1fr;
+            }
+            
+            .driver-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+    <!-- Firebase App (core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <!-- Firebase Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-truck"></i> Driver Box Tracking</h1>
+        </div>
+        
+        <!-- Login Section -->
+        <div id="login-section" class="login-section">
+            <div class="form-group">
+                <label for="username"><i class="fas fa-user"></i> Your Name</label>
+                <input type="text" id="username" placeholder="Enter your name" required>
+            </div>
+            
+            <div class="form-group password-toggle">
+                <label for="password"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+                <i class="fas fa-eye" id="toggle-password"></i>
+            </div>
+            
+            <button id="login-btn" class="btn-success">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </div>
+        
+        <!-- Driver Section -->
+        <div id="driver-section" class="driver-section">
+            <div class="driver-info" id="driver-info">
+                <img src="" alt="Driver" id="driver-img">
+                <div>
+                    <div id="driver-name"></div>
+                    <small id="driver-id"></small>
+                </div>
+            </div>
+            
+            <div class="current-time">
+                <i class="fas fa-clock"></i>
+                Current Time: <span id="current-time-display"></span>
+            </div>
+            
+            <div class="driver-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Today's Deliveries</div>
+                    <div class="stat-value" id="today-deliveries">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Current Boxes</div>
+                    <div class="stat-value" id="current-boxes">0</div>
+                </div>
+            </div>
+            
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label for="restaurant-select"><i class="fas fa-utensils"></i> Select Restaurant *</label>
+                    <select id="restaurant-select" required>
+                        <option value="">-- Select Restaurant --</option>
+                    </select>
+                </div>
+                
+                <div class="boxes-input">
+                    <div class="form-group">
+                        <label for="boxes-given"><i class="fas fa-box-open"></i> Boxes Given</label>
+                        <input type="number" id="boxes-given" min="0" placeholder="0" value="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="boxes-taken"><i class="fas fa-arrow-right"></i> Boxes Taken</label>
+                        <input type="number" id="boxes-taken" min="0" placeholder="0" value="0">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes"><i class="fas fa-sticky-note"></i> Notes (Optional)</label>
+                    <textarea id="notes" placeholder="Add any notes here" rows="2"></textarea>
+                </div>
+                
+                <button type="submit" class="btn-success">
+                    <i class="fas fa-check-circle"></i> Submit Transaction
+                </button>
+            </form>
+            
+            <button id="logout-btn" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+            
+            <div class="transaction-history">
+                <h2><i class="fas fa-history"></i> Your Transactions</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Restaurant</th>
+                            <th>Given</th>
+                            <th>Taken</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body">
+                        <tr>
+                            <td colspan="4" style="text-align: center;">No transactions yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Box Tracking System &copy; 2023</p>
+        </div>
+        
+        <div id="notification" class="notification">
+            <span id="notification-message"></span>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration - REPLACE WITH YOUR CONFIG
+        const firebaseConfig = {
+        apiKey: "AIzaSyBcCicPO7xXiH9TPbsO62fLw_xDZF6KGdQ",
+  authDomain: "vwbboxtracker-b682c.firebaseapp.com",
+  databaseURL: "https://vwbboxtracker-b682c-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "vwbboxtracker-b682c",
+  storageBucket: "vwbboxtracker-b682c.firebasestorage.app",
+  messagingSenderId: "188242051738",
+  appId: "1:188242051738:web:d02c3b9337711c9ba55523",
+  measurementId: "G-6QXYPGM3MV"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        
+        // Secret key for encryption (should match the one used in admin dashboard)
+        const ENCRYPTION_KEY = "BoxTrackingSystem2023!";
+        
+        // Current driver information
+        let currentDriver = null;
+        
+        // Encryption functions
+        function encryptPassword(password) {
+            return CryptoJS.AES.encrypt(password, ENCRYPTION_KEY).toString();
+        }
+        
+        function decryptPassword(encryptedPassword) {
+            if (!encryptedPassword) return "";
+            const bytes = CryptoJS.AES.decrypt(encryptedPassword, ENCRYPTION_KEY);
+            return bytes.toString(CryptoJS.enc.Utf8);
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            const messageElement = document.getElementById('notification-message');
+            
+            messageElement.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.className = 'notification';
+            }, 3000);
+        }
+        
+        // Update current time display
+        function updateCurrentTime() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit', 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit' 
+            };
+            document.getElementById('current-time-display').textContent = now.toLocaleString('en-US', options);
+        }
+        
+        // Password toggle functionality
+        document.getElementById('toggle-password').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+        
+        // Login functionality
+        document.getElementById('login-btn').addEventListener('click', login);
+        document.getElementById('logout-btn').addEventListener('click', logout);
+        
+        // Form submission
+        document.getElementById('transaction-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveTransaction();
+        });
+        
+        // Load restaurants for dropdown
+// Fixed loadRestaurants function
+async function loadRestaurants() {
+  try {
+    const querySnapshot = await db.collection('restaurants').get();
+    const restaurantSelect = document.getElementById('restaurant-select');
+    
+    // Clear existing options except the first one
+    while (restaurantSelect.options.length > 1) {
+      restaurantSelect.remove(1);
+    }
+    
+    if (querySnapshot.empty) {
+      console.log('No restaurants found');
+      showNotification('No restaurants available', 'error');
+      return [];
+    }
+    
+    const restaurants = [];
+    querySnapshot.forEach((doc) => {
+      restaurants.push({ id: doc.id, ...doc.data() });
+      
+      // Add restaurant to dropdown
+      const option = document.createElement('option');
+      option.value = doc.id;
+      option.textContent = doc.data().name || 'Unnamed Restaurant';
+      restaurantSelect.appendChild(option);
+    });
+    
+    return restaurants;
+  } catch (error) {
+    console.error('Error loading restaurants:', error);
+    showNotification('Failed to load restaurants: ' + error.message, 'error');
+    throw new Error('Failed to load restaurants');
+  }
+}
+        
+        // Login function - FIXED VERSION
+        function login() {
+            const nameInput = document.getElementById('username').value.toLowerCase().trim();
+            const password = document.getElementById('password').value;
+            
+            if (!nameInput || !password) {
+                showNotification('Please enter both name and password', 'error');
+                return;
+            }
+            
+            // Find driver by name (converted to lowercase)
+            db.collection('drivers').get()
+                .then((querySnapshot) => {
+                    let driverFound = false;
+                    
+                    querySnapshot.forEach((doc) => {
+                        const driver = doc.data();
+                        const driverName = driver.name.toLowerCase();
+                        
+                        // Check if the name matches (case insensitive)
+                        if (driverName === nameInput) {
+                            const decryptedPassword = decryptPassword(driver.password);
+                            
+                            if (decryptedPassword === password) {
+                                driverFound = true;
+                                currentDriver = {
+                                    id: doc.id,
+                                    ...driver
+                                };
+                                
+                                // Show driver section
+                                document.getElementById('login-section').style.display = 'none';
+                                document.getElementById('driver-section').style.display = 'block';
+                                
+                                // Update driver info
+                                document.getElementById('driver-name').textContent = driver.name;
+                                document.getElementById('driver-id').textContent = `ID: ${doc.id}`;
+                                document.getElementById('driver-img').src = driver.image || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(driver.name) + '&background=3498db&color=fff';
+                                
+                                // Load driver data
+                                loadDriverStats();
+                                loadDriverTransactions();
+                                loadRestaurants();
+                                
+                                showNotification(`Welcome back, ${driver.name}!`, 'success');
+                            }
+                        }
+                    });
+                    
+                    if (!driverFound) {
+                        showNotification('Invalid name or password', 'error');
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error logging in: ', error);
+                    showNotification('Error logging in', 'error');
+                });
+        }
+        
+        // Logout function
+        function logout() {
+            currentDriver = null;
+            document.getElementById('login-section').style.display = 'block';
+            document.getElementById('driver-section').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            showNotification('You have been logged out', 'success');
+        }
+        
+        // Load driver stats
+        function loadDriverStats() {
+            if (!currentDriver) return;
+            
+            // Calculate today's deliveries
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            db.collection('transactions')
+                .where('driverId', '==', currentDriver.id)
+                .where('createdAt', '>=', today)
+                .get()
+                .then((querySnapshot) => {
+                    document.getElementById('today-deliveries').textContent = querySnapshot.size;
+                })
+                .catch((error) => {
+                    console.error('Error loading today deliveries: ', error);
+                });
+            
+            // Calculate current boxes (this would need more complex logic based on all transactions)
+            // For simplicity, we'll set it to 0
+            document.getElementById('current-boxes').textContent = '0';
+        }
+        
+        // Load driver transactions
+     // Load driver transactions - FIXED VERSION
+function loadDriverTransactions() {
+    if (!currentDriver) return;
+    
+    db.collection('transactions')
+        .where('driverId', '==', currentDriver.id)
+        .orderBy('createdAt', 'desc')
+        .limit(10)
+        .get()
+        .then((querySnapshot) => {
+            const transactionsBody = document.getElementById('transactions-body');
+            transactionsBody.innerHTML = '';
+            
+            if (querySnapshot.empty) {
+                transactionsBody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No transactions yet</td></tr>';
+                return;
+            }
+            
+            querySnapshot.forEach((doc) => {
+                const transaction = doc.data();
+                let dateString = 'N/A';
+                
+                // FIX: Properly handle the timestamp
+                if (transaction.createdAt) {
+                    // Check if it's a Firestore Timestamp
+                    if (typeof transaction.createdAt.toDate === 'function') {
+                        dateString = transaction.createdAt.toDate().toLocaleString();
+                    } else if (transaction.createdAt instanceof Date) {
+                        dateString = transaction.createdAt.toLocaleString();
+                    } else if (typeof transaction.createdAt === 'string') {
+                        dateString = new Date(transaction.createdAt).toLocaleString();
+                    }
+                }
+                
+                transactionsBody.innerHTML += `
+                    <tr>
+                        <td>${dateString}</td>
+                        <td>${transaction.restaurantName || 'Unknown Restaurant'}</td>
+                        <td class="positive">${transaction.boxesGiven > 0 ? transaction.boxesGiven : '0'}</td>
+                        <td class="negative">${transaction.boxesTaken > 0 ? transaction.boxesTaken : '0'}</td>
+                    </tr>
+                `;
+            });
+        })
+        .catch((error) => {
+            console.error('Error loading transactions: ', error);
+            showNotification('Error loading transactions: ' + error.message, 'error');
+            transactionsBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: red;">Error loading transactions</td></tr>';
+        });
+}
+        
+        // Save transaction
+        function saveTransaction() {
+            if (!currentDriver) {
+                showNotification('Please login first', 'error');
+                return;
+            }
+            
+            const restaurantId = document.getElementById('restaurant-select').value;
+            const boxesGiven = parseInt(document.getElementById('boxes-given').value) || 0;
+            const boxesTaken = parseInt(document.getElementById('boxes-taken').value) || 0;
+            const notes = document.getElementById('notes').value;
+            
+            if (!restaurantId) {
+                showNotification('Please select a restaurant', 'error');
+                return;
+            }
+            
+            if (boxesGiven === 0 && boxesTaken === 0) {
+                showNotification('Please enter boxes given or taken', 'error');
+                return;
+            }
+            
+            // Get restaurant details
+            db.collection('restaurants').doc(restaurantId).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const restaurant = doc.data();
+                        
+                        // Add transaction to Firebase
+                        db.collection('transactions').add({
+                            driverId: currentDriver.id,
+                            driverName: currentDriver.name,
+                            restaurantId: restaurantId,
+                            restaurantName: restaurant.name,
+                            boxesGiven: boxesGiven,
+                            boxesTaken: boxesTaken,
+                            notes: notes,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        })
+                        .then(() => {
+                            // Update restaurant box balance
+                            const restaurantRef = db.collection('restaurants').doc(restaurantId);
+                            restaurantRef.get()
+                                .then((restaurantDoc) => {
+                                    if (restaurantDoc.exists) {
+                                        const currentBalance = restaurantDoc.data().boxBalance || 0;
+                                        const newBalance = currentBalance + boxesGiven - boxesTaken;
+                                        
+                                        restaurantRef.update({
+                                            boxBalance: newBalance,
+                                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                                        });
+                                    }
+                                })
+                                .catch((error) => {
+                                    console.error('Error updating restaurant balance: ', error);
+                                });
+                            
+                            showNotification('Transaction recorded successfully!', 'success');
+                            
+                            // Reset form
+                            document.getElementById('boxes-given').value = '0';
+                            document.getElementById('boxes-taken').value = '0';
+                            document.getElementById('notes').value = '';
+                            
+                            // Reload data
+                            loadDriverStats();
+                            loadDriverTransactions();
+                        })
+                        .catch((error) => {
+                            console.error('Error adding transaction: ', error);
+                            showNotification('Error adding transaction: ' + error.message, 'error');
+                        });
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error getting restaurant: ', error);
+                    showNotification('Error getting restaurant information', 'error');
+                });
+        }
+        
+        // Initial call and set interval to update every second
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 1000);
+    </script>
+</body>
+</html>
